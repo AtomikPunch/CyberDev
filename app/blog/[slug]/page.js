@@ -12,7 +12,7 @@ import { fetchBlogFromGitHub } from "@/lib/getBlog"
 
 export default async function BlogPostPage({ params }) {
   try {
-    const { metadata, content } = await fetchBlogFromGitHub(params.slug)
+    const { metadata, content } = await fetchBlogFromGitHub((await params).slug)
 
     return (
       <div className="container mx-auto px-4 py-8">

@@ -1,4 +1,4 @@
-import matter from "gray-matter"
+import { assertValidSlug, parseWriteup, GITHUB_CACHE } from "./writeup"
 
 interface GitHubTreeItem {
   type: string
@@ -6,13 +6,14 @@ interface GitHubTreeItem {
 }
 
 export async function fetchCTFFromGitHub(slug: string) {
+  assertValidSlug(slug)
   const url = `https://raw.githubusercontent.com/AtomikPunch/CTF_Writeups/main/${slug}.md`
-  const res = await fetch(url)
+  const res = await fetch(url, GITHUB_CACHE)
 
   if (!res.ok) throw new Error("Failed to fetch CTF markdown")
 
   const raw = await res.text()
-  const { data: metadata, content } = matter(raw)
+  const { data: metadata, content } = parseWriteup(raw)
 
   // Transform relative image URLs to GitHub raw URLs
   const transformedContent = content.replace(
@@ -37,7 +38,7 @@ export async function fetchCTFFromGitHub(slug: string) {
 export async function fetchCTFSlugs(): Promise<string[]> {
   try {
     // Step 1: Get the main branch reference
-    const refResponse = await fetch('https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/refs/heads/main')
+    const refResponse = await fetch('https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/refs/heads/main', GITHUB_CACHE)
     if (!refResponse.ok) {
       throw new Error(`Failed to fetch main branch: ${refResponse.status}`)
     }
@@ -45,7 +46,7 @@ export async function fetchCTFSlugs(): Promise<string[]> {
     const commitSha = refData.object.sha
 
     // Step 2: Get the commit to find the tree SHA
-    const commitResponse = await fetch(`https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/commits/${commitSha}`)
+    const commitResponse = await fetch(`https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/commits/${commitSha}`, GITHUB_CACHE)
     if (!commitResponse.ok) {
       throw new Error(`Failed to fetch commit: ${commitResponse.status}`)
     }
@@ -53,7 +54,7 @@ export async function fetchCTFSlugs(): Promise<string[]> {
     const treeSha = commitData.tree.sha
 
     // Step 3: Get the tree with all files recursively
-    const treeResponse = await fetch(`https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/trees/${treeSha}?recursive=1`)
+    const treeResponse = await fetch(`https://api.github.com/repos/AtomikPunch/CTF_Writeups/git/trees/${treeSha}?recursive=1`, GITHUB_CACHE)
     if (!treeResponse.ok) {
       throw new Error(`Failed to fetch tree: ${treeResponse.status}`)
     }

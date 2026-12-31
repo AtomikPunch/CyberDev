@@ -11,7 +11,8 @@ import remarkGfm from "remark-gfm"
 import { fetchToolFromGitHub } from "@/lib/getTools"
 
 export default async function ToolDetailPage({ params }) {
-  if (!params || !params.slug) {
+  const { slug } = await params
+  if (!slug) {
     notFound()
   }
 
@@ -19,7 +20,7 @@ export default async function ToolDetailPage({ params }) {
   let content = ""
 
   try {
-    const result = await fetchToolFromGitHub(params.slug)
+    const result = await fetchToolFromGitHub(slug)
     metadata = result.metadata
     content = result.content
   } catch {

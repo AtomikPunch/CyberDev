@@ -153,7 +153,7 @@ export default function HomePage() {
               </div>
               <div className="flex flex-wrap justify-center gap-4">
                 <Button asChild size="lg" className="bg-[rgb(100,150,230)] hover:bg-[rgb(80,130,210)] text-white font-semibold border border-[rgb(100,150,230)] shadow-[0_0_15px_rgba(100,150,230,0.3)]">
-                  <Link href="/CV_2025_F_Jad_Yamout.pdf" target="_blank">
+                  <Link href="/CV_Jad_Yamout_2026_v2.pdf" target="_blank">
                     <Download className="w-4 h-4 mr-2" />
                     Download CV
                   </Link>

@@ -11,7 +11,8 @@ import remarkGfm from "remark-gfm"
 import { fetchCTFFromGitHub } from "@/lib/getCTF"
 
 export default async function CTFDetailPage({ params }) {
-  if (!params || !params.slug) {
+  const { slug } = await params
+  if (!slug) {
     notFound()
   }
 
@@ -19,7 +20,7 @@ export default async function CTFDetailPage({ params }) {
   let content = ""
 
   try {
-    const result = await fetchCTFFromGitHub(params.slug)
+    const result = await fetchCTFFromGitHub(slug)
     metadata = result.metadata
     content = result.content
   } catch {
